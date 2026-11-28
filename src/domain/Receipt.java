@@ -1,31 +1,40 @@
-import java.time.LocalDateTime;
-import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 
 public class Receipt {
 
     private final int id;
-    private final LocalDateTime date;
+    private final LocalDate date;
     private ReceiptStatus status;
     private final Customer customer;
     private final Employee employee;
-    private final List<ReceiptLine> lines;
+    private final LinkedList<ReceiptLine> lines;
 
-    public Receipt(int id, Customer customer, Employee employee, List<ReceiptLine> lines) {
-        this.customer = Objects.requireNonNull(customer, "El cliente no puede ser nulo");
-        this.employee = Objects.requireNonNull(employee, "El empleado no puede ser nulo");
+    public Customer getCustomer(){
+        return customer;
+    }
+    
+    public Employee getEmployee(){
+        return employee;
+    }
 
-        // Multiplicidad 1..* con ReceiptLine: un recibo necesita al menos una línea
+
+    public Receipt(int id, Customer customer, Employee employee, LinkedList<ReceiptLine> lines) {
+        this.customer = Objects.requireNonNull(customer, "The client cannot be null");
+        this.employee = Objects.requireNonNull(employee, "The employee cannot be null");
+
+
         if (lines == null || lines.isEmpty()) {
-            throw new IllegalArgumentException("Un recibo debe tener al menos una línea");
+            throw new IllegalArgumentException("A receipt must have at least one line.");
         }
 
         this.id = id;
-        this.date = LocalDateTime.now();
-        this.status = ReceiptStatus.ACTIVE;
-        this.lines = new ArrayList<>(lines);
+        this.date = LocalDate.now();
+        this.status = ReceiptStatus.COMPLETED;
+        this.lines = new LinkedList<>(lines);
     }
 
     public double calculateTotal() {
@@ -36,10 +45,9 @@ public class Receipt {
         return total;
     }
 
-//hay que poner los mensajes en inglés se me olvidó
     public void cancel() {
         if (status == ReceiptStatus.CANCELLED) {
-            throw new IllegalStateException("El recibo " + id + " ya está anulado");
+            throw new IllegalStateException("The receipt" + id + " has already been cancelled.");
         }
         status = ReceiptStatus.CANCELLED;
     }
@@ -56,7 +64,7 @@ public class Receipt {
         return id;
     }
 
-    public LocalDateTime getDate() {
+    public LocalDate getDate() {
         return date;
     }
 }

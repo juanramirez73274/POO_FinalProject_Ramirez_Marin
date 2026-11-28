@@ -7,13 +7,13 @@ public class ReceiptLine {
     private final double unitPrice;
 
     public ReceiptLine(Medication medication, int quantity, double unitPrice) {
-        this.medication = Objects.requireNonNull(medication, "El medicamento no puede ser nulo");
+        this.medication = Objects.requireNonNull(medication, "The medication cannot be null.");
 
         if (quantity <= 0) {
-            throw new IllegalArgumentException("La cantidad debe ser mayor que cero");
+            throw new IllegalArgumentException("The quantity must be greater than zero.");
         }
         if (unitPrice < 0) {
-            throw new IllegalArgumentException("El precio unitario no puede ser negativo");
+            throw new IllegalArgumentException("The unit price cannot be negative.");
         }
 
         this.quantity = quantity;

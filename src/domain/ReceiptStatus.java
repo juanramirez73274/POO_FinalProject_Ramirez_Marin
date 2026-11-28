@@ -1,4 +1,5 @@
+
 public enum ReceiptStatus {
-ACTIVE,
-CANCELLED
+   COMPLETED,
+   CANCELLED
 }

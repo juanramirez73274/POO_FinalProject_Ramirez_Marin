@@ -199,7 +199,7 @@ public class Inventory {
         return m.getStock();
     }
 
-    public boolean hasEnoughtStock(int medicationId,int quantity){
+    public boolean hasEnoughStock(int medicationId,int quantity){
         Medication m = findMedicationById(medicationId);
         if(m==null){
             throw new IllegalArgumentException("medication does't exists");
