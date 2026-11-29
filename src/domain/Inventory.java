@@ -19,9 +19,12 @@ public class Inventory implements Serializable {
     }
 
     // crud medication
-    public void registerMedication(int id, String name, double price, int stock, int minStock, String supplierName) {
-        Supplier supplier = findSupplierByName(supplierName);
+    public void registerMedication(int id, String name, double price, int stock, int minStock, int supplierId) {
+        Supplier supplier = findSupplierById(supplierId);
         if (supplier != null) {
+            if (!supplier.isActive()) {
+                throw new IllegalArgumentException("this Supplier is inactive, it can't be assigned to a medication");
+            }
             Medication medication = findMedicationById(id);
             if (medication == null) {
                 Medication newMedication = new Medication(id, name, price, stock, minStock, supplier);
@@ -38,11 +41,16 @@ public class Inventory implements Serializable {
         }
     }
 
-    public void updateMedication(int findId, String newName, double newPrice, String newSupplierName) {
-        Supplier supplier = findSupplierByName(newSupplierName);
+    public void updateMedication(int findId, String newName, double newPrice, int newSupplierId) {
+        Supplier supplier = findSupplierById(newSupplierId);
         if (supplier != null) {
             Medication medication = findMedicationById(findId);
             if (medication != null) {
+                // an inactive supplier can't be newly assigned, but a medication that already has it
+                // can still be edited (for example its price) without changing the supplier
+                if (supplier != medication.getSupplier() && !supplier.isActive()) {
+                    throw new IllegalArgumentException("this Supplier is inactive, it can't be assigned to a medication");
+                }
                 String oldName = medication.getName();
                 double oldPrice = medication.getPrice();
                 Supplier oldSupplier = medication.getSupplier();
@@ -87,8 +95,8 @@ public class Inventory implements Serializable {
         }
         return allConcidences;
     }
-    public LinkedList<Medication> getMedicationsBySupplier(String supplierName){
-        Supplier s = findSupplierByName(supplierName);
+    public LinkedList<Medication> getMedicationsBySupplier(int supplierId){
+        Supplier s = findSupplierById(supplierId);
         if(s==null){
             throw new IllegalArgumentException("Supplier doesn't exists");
         }
@@ -103,7 +111,7 @@ public class Inventory implements Serializable {
 
     // crud suppliers
     public void registerSupplier(int id, String name, String phone) {
-        Supplier s = findSupplierByName(name);
+        Supplier s = findSupplierById(id);
         if (s == null) {
             suppliers.add(new Supplier(id, name, phone));
         } else {
@@ -111,19 +119,16 @@ public class Inventory implements Serializable {
         }
     }
 
-    public void updateSupplier(int newId, String newName, String newPhone, String actualName) {
-        Supplier s = findSupplierByName(actualName);
+    public void updateSupplier(int supplierId, String newName, String newPhone) {
+        Supplier s = findSupplierById(supplierId);
         if (s != null) {
-            int oldId = s.getId();
             String oldPhone = s.getPhone();
             String oldName= s.getName();
             try{
                 s.setName(newName);
-                s.setId(newId);
                 s.setPhone(newPhone);
             }catch(IllegalArgumentException e){
                 s.setName(oldName);
-                s.setId(oldId);
                 s.setPhone(oldPhone);
                 throw e;
             }
@@ -132,14 +137,16 @@ public class Inventory implements Serializable {
         }
     }
 
-    public Supplier findSupplierByName(String supplierName) {
-        for (Supplier s : suppliers) {
-            if (s.getName().equalsIgnoreCase(supplierName)) {
+    public Supplier findSupplierById(int supplierId){
+        for(Supplier s : suppliers){
+            if(s.getId()==supplierId){
                 return s;
             }
         }
         return null;
     }
+
+   
 //movements
     public void registerEntry(int medicationId, int quantity, String reason) { // search that medication exists, then
         Medication medication = findMedicationById(medicationId); // create a movement, increase the
@@ -239,8 +246,8 @@ public class Inventory implements Serializable {
         }
     }
     
-    public void deleteSupplier(String supplierName){
-        Supplier s = findSupplierByName(supplierName);
+    public void deleteSupplier(int supplierId){
+        Supplier s = findSupplierById(supplierId);
         if(s==null){
             throw new IllegalArgumentException("this Supplier doesn't exists");
         }

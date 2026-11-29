@@ -95,7 +95,7 @@ public class ConsoleMenu {
         System.out.println(" 1. Register supplier");
         System.out.println(" 2. Update supplier");
         System.out.println(" 3. Delete supplier (deactivated if it has medications)");
-        System.out.println(" 4. Search supplier by name");
+        System.out.println(" 4. Search supplier by id");
         System.out.println(" 5. List suppliers");
         System.out.println("-- Medications --");
         System.out.println(" 6. Register medication");
@@ -200,20 +200,20 @@ public class ConsoleMenu {
     }
 
     private void updateSupplier() {
-        String currentName = readText("Name of the supplier to update: ");
-        int newId = readInt("New id: ");
+        // the id identifies the supplier and can't be changed, so it is only used to find it
+        int supplierId = readInt("Id of the supplier to update: ");
         String newName = readText("New name: ");
         String newPhone = readText("New phone: ");
-        pharmacy.getInventory().updateSupplier(newId, newName, newPhone, currentName);
+        pharmacy.getInventory().updateSupplier(supplierId, newName, newPhone);
         System.out.println("Supplier updated.");
         save();
     }
 
     private void deleteSupplier() {
-        String name = readText("Name of the supplier to delete: ");
+        int id = readInt("Id of the supplier to delete: ");
         Inventory inventory = pharmacy.getInventory();
-        inventory.deleteSupplier(name);
-        if (inventory.findSupplierByName(name) == null) {
+        inventory.deleteSupplier(id);
+        if (inventory.findSupplierById(id) == null) {
             System.out.println("Supplier deleted.");
         } else {
             System.out.println("The supplier has medications, so it was deactivated (history kept).");
@@ -222,7 +222,7 @@ public class ConsoleMenu {
     }
 
     private void searchSupplier() {
-        Supplier s = pharmacy.getInventory().findSupplierByName(readText("Supplier name: "));
+        Supplier s = pharmacy.getInventory().findSupplierById(readInt("Supplier id: "));
         if (s == null) {
             System.out.println("No results found.");
         } else {
@@ -249,8 +249,8 @@ public class ConsoleMenu {
         double price = readDouble("Price: ");
         int stock = readInt("Initial stock: ");
         int minStock = readInt("Minimum stock: ");
-        String supplierName = readText("Supplier name: ");
-        pharmacy.getInventory().registerMedication(id, name, price, stock, minStock, supplierName);
+        int supplierId = readInt("Supplier id: ");
+        pharmacy.getInventory().registerMedication(id, name, price, stock, minStock, supplierId);
         System.out.println("Medication registered.");
         save();
     }
@@ -259,8 +259,8 @@ public class ConsoleMenu {
         int id = readInt("Id of the medication to update: ");
         String newName = readText("New name: ");
         double newPrice = readDouble("New price: ");
-        String newSupplierName = readText("New supplier name: ");
-        pharmacy.getInventory().updateMedication(id, newName, newPrice, newSupplierName);
+        int newSupplierId = readInt("New supplier id: ");
+        pharmacy.getInventory().updateMedication(id, newName, newPrice, newSupplierId);
         System.out.println("Medication updated.");
         save();
     }
@@ -290,7 +290,7 @@ public class ConsoleMenu {
                 }
             }
             case 2 -> printMedications(inventory.searchMedicationsByName(readText("Part of the name: ")));
-            case 3 -> printMedications(inventory.getMedicationsBySupplier(readText("Supplier name: ")));
+            case 3 -> printMedications(inventory.getMedicationsBySupplier(readInt("Supplier id: ")));
             case 4 -> showLowStock();
             default -> System.out.println("Invalid search mode.");
         }
