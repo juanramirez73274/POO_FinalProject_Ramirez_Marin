@@ -1,6 +1,10 @@
+package domain;
+
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class InventoryMovement {
+public class InventoryMovement implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private MovementType type;
     private Medication medication;
@@ -31,8 +35,6 @@ public class InventoryMovement {
         this.reason = reason;
     }
 
-    
-
     public MovementType getType(){
         return type;
     }
@@ -51,14 +53,5 @@ public class InventoryMovement {
 
     public String getReason(){
         return reason;
-    }
-    
-
-    public enum MovementType{
-        ENTRY,
-        EXIT,
-        ADJUSTMENT_IN,
-        ADJUSTMENT_OUT
-
     }
 }

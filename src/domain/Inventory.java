@@ -1,8 +1,13 @@
+package domain;
+
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.LinkedList;
 
 
-public class Inventory {
+public class Inventory implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private LinkedList<Medication> medications;
     private LinkedList<Supplier> suppliers;
     private LinkedList<InventoryMovement> movements;
@@ -19,7 +24,12 @@ public class Inventory {
         if (supplier != null) {
             Medication medication = findMedicationById(id);
             if (medication == null) {
-                medications.add(new Medication(id, name, price, stock, minStock, supplier));
+                Medication newMedication = new Medication(id, name, price, stock, minStock, supplier);
+                medications.add(newMedication);
+                if (stock > 0) { // keeps the history complete: initial stock is an entry
+                    movements.add(new InventoryMovement(MovementType.ENTRY, newMedication, stock,
+                            LocalDateTime.now(), "Initial stock"));
+                }
             } else {
                 throw new IllegalArgumentException("this medication already exists");
             }
@@ -64,7 +74,7 @@ public class Inventory {
     }
 // it asks for a text, if it's null or empty throw Exception, then create a variable that becomes the txt in lowercase and without spaces
 //then create a list of medication if some medication contain the coincidence, it's gonna adding to the allcoincidences list and finnaly return it
-    public LinkedList<Medication> searchMedicationByName(String txt){
+    public LinkedList<Medication> searchMedicationsByName(String txt){
         if(txt==null||txt.trim().isEmpty()){
             throw new IllegalArgumentException("text can't be empty");
         }
@@ -77,7 +87,7 @@ public class Inventory {
         }
         return allConcidences;
     }
-    public LinkedList<Medication> findMedicationBySupplier(String supplierName){
+    public LinkedList<Medication> getMedicationsBySupplier(String supplierName){
         Supplier s = findSupplierByName(supplierName);
         if(s==null){
             throw new IllegalArgumentException("Supplier doesn't exists");
@@ -136,7 +146,7 @@ public class Inventory {
         if (medication == null) {                                 // stock and finally add the movement to the list
             throw new IllegalArgumentException("this medication does't exists");
         }
-        InventoryMovement movement = new InventoryMovement(InventoryMovement.MovementType.ENTRY, medication, quantity,
+        InventoryMovement movement = new InventoryMovement(MovementType.ENTRY, medication, quantity,
                 LocalDateTime.now(), reason);
         medication.increaseStock(quantity);
         movements.add(movement);
@@ -147,7 +157,7 @@ public class Inventory {
         if (medication == null) {
             throw new IllegalArgumentException("this medication doesn't exists");
         }
-        InventoryMovement movement = new InventoryMovement(InventoryMovement.MovementType.EXIT, medication, quantity,
+        InventoryMovement movement = new InventoryMovement(MovementType.EXIT, medication, quantity,
                 LocalDateTime.now(), reason);
         medication.decreaseStock(quantity);
         movements.add(movement);
@@ -158,7 +168,7 @@ public class Inventory {
         if (medication == null) {
             throw new IllegalArgumentException("this medication doesn't exists");
         }
-        InventoryMovement movement = new InventoryMovement(InventoryMovement.MovementType.ADJUSTMENT_OUT, medication,
+        InventoryMovement movement = new InventoryMovement(MovementType.ADJUSTMENT_OUT, medication,
                 quantity, LocalDateTime.now(), reason);
         medication.decreaseStock(quantity);
         movements.add(movement);
@@ -169,7 +179,7 @@ public class Inventory {
         if (medication == null) {
             throw new IllegalArgumentException("this medication does't exists");
         }
-        InventoryMovement movement = new InventoryMovement(InventoryMovement.MovementType.ADJUSTMENT_IN, medication,
+        InventoryMovement movement = new InventoryMovement(MovementType.ADJUSTMENT_IN, medication,
                 quantity, LocalDateTime.now(), reason);
         medication.increaseStock(quantity);
         movements.add(movement);
@@ -255,5 +265,18 @@ public class Inventory {
             }
         }
         return false;
+    }
+
+    // getters used by the data layer (copies, so the internal lists stay protected)
+    public LinkedList<Medication> getMedications() {
+        return new LinkedList<>(medications);
+    }
+
+    public LinkedList<Supplier> getSuppliers() {
+        return new LinkedList<>(suppliers);
+    }
+
+    public LinkedList<InventoryMovement> getAllMovements() {
+        return new LinkedList<>(movements);
     }
 }

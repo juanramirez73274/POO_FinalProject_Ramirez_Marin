@@ -1,6 +1,11 @@
+package domain;
+
+import java.io.Serializable;
 import java.util.Objects;
 
-public class ReceiptLine {
+public class ReceiptLine implements Serializable {
+    private static final long serialVersionUID = 1L;
+
 
     private final Medication medication;
     private final int quantity;

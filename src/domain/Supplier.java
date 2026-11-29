@@ -1,4 +1,8 @@
+package domain;
+
 public class Supplier extends Customer {
+    private static final long serialVersionUID = 1L;
+
     private String phone;
     private boolean active;
 

@@ -1,10 +1,12 @@
+package domain;
+
+import java.io.Serializable;
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.LinkedList;
-import java.util.List;
 import java.util.Objects;
 
-public class Receipt {
+public class Receipt implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private final int id;
     private final LocalDate date;
@@ -13,19 +15,12 @@ public class Receipt {
     private final Employee employee;
     private final LinkedList<ReceiptLine> lines;
 
-    public Customer getCustomer(){
-        return customer;
-    }
-    
-    public Employee getEmployee(){
-        return employee;
-    }
-
-
     public Receipt(int id, Customer customer, Employee employee, LinkedList<ReceiptLine> lines) {
+        if (id < 0) {
+            throw new IllegalArgumentException("The receipt id cannot be negative.");
+        }
         this.customer = Objects.requireNonNull(customer, "The client cannot be null");
         this.employee = Objects.requireNonNull(employee, "The employee cannot be null");
-
 
         if (lines == null || lines.isEmpty()) {
             throw new IllegalArgumentException("A receipt must have at least one line.");
@@ -47,13 +42,14 @@ public class Receipt {
 
     public void cancel() {
         if (status == ReceiptStatus.CANCELLED) {
-            throw new IllegalStateException("The receipt" + id + " has already been cancelled.");
+            throw new IllegalStateException("The receipt " + id + " has already been cancelled.");
         }
         status = ReceiptStatus.CANCELLED;
     }
 
-    public List<ReceiptLine> getLines() {
-        return Collections.unmodifiableList(lines);
+    // copy of the list: the caller can't change the lines of a receipt
+    public LinkedList<ReceiptLine> getLines() {
+        return new LinkedList<>(lines);
     }
 
     public ReceiptStatus getStatus() {
@@ -66,5 +62,13 @@ public class Receipt {
 
     public LocalDate getDate() {
         return date;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public Employee getEmployee() {
+        return employee;
     }
 }
