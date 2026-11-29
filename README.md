@@ -152,7 +152,7 @@ classDiagram
         +getEmployees() LinkedList~Employee~
     }
 
-    note for Pharmacy "Todas las clases del dominio (excepto los enums) implementan Serializable"
+    
 
     Customer <|-- Employee
     Customer <|-- Supplier
